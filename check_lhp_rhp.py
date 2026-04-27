@@ -111,54 +111,50 @@ def fmt_time(game):
  
  
 def evaluate(watch, today):
-    """Return a list of alert lines for this watch (one per qualifying game)."""
-    lines = []
+    """Return a single short status line for this watch.
+ 
+    Format: "✅ — Player (TEAM) — vs LHP <Pitcher>"
+            "❌ — Player (TEAM) — vs RHP <Pitcher>"
+            "❌ — Player (TEAM) — no game today"
+    Doubleheaders combine pitchers with a slash.
+    """
+    label = f"{watch['player']} ({watch['team_abbr']})"
     games = fetch_team_games(watch["team_id"], today)
  
     if not games:
-        print(f"  {watch['player']} ({watch['team_abbr']}): no game today.")
-        return lines
+        print(f"  {label}: no game today.")
+        return f"❌ — {label} — no game today"
+ 
+    pitcher_strs = []
+    any_qualifies = False
  
     for game in games:
         teams = game["teams"]
-        if teams["home"]["team"]["id"] == watch["team_id"]:
-            our_side, opp_side, is_home = "home", "away", True
-        else:
-            our_side, opp_side, is_home = "away", "home", False
- 
+        is_home = teams["home"]["team"]["id"] == watch["team_id"]
+        opp_side = "away" if is_home else "home"
         opponent = teams[opp_side]["team"]["name"]
- 
-        if watch["home_only"] and not is_home:
-            print(f"  {watch['player']} ({watch['team_abbr']}): away @ {opponent}, "
-                  f"home_only filter — skip.")
-            continue
  
         prob = teams[opp_side].get("probablePitcher")
         if not prob:
-            print(f"  {watch['player']} ({watch['team_abbr']}): "
-                  f"vs {opponent}, opposing starter not announced.")
+            pitcher_strs.append("TBD")
+            print(f"  {label}: {'home' if is_home else 'away'} vs {opponent}, "
+                  f"opposing starter TBD.")
             continue
  
-        pid = prob["id"]
         pname = prob.get("fullName", "Unknown")
-        hand = pitcher_hand(pid)
-        print(f"  {watch['player']} ({watch['team_abbr']}): "
-              f"{'home' if is_home else 'away'} vs {opponent}, "
-              f"opp SP {pname} ({hand}HP)")
+        hand = pitcher_hand(prob["id"])
+        hand_tag = "LHP" if hand == "L" else "RHP" if hand == "R" else f"{hand}HP"
+        pitcher_strs.append(f"{hand_tag} {pname}")
+        print(f"  {label}: {'home' if is_home else 'away'} vs {opponent}, "
+              f"opp SP {pname} ({hand_tag})")
  
-        if hand != watch["want_hand"]:
-            continue
+        hand_ok = (hand == watch["want_hand"])
+        venue_ok = (not watch["home_only"]) or is_home
+        if hand_ok and venue_ok:
+            any_qualifies = True
  
-        venue_tag = "home" if is_home else "away"
-        hand_tag = "LHP" if hand == "L" else "RHP"
-        venue_clause = " (home)" if watch["home_only"] and is_home else ""
-        lines.append(
-            f"- **{watch['player']}** ({watch['team_abbr']}) — "
-            f"vs {hand_tag} {pname}{venue_clause} "
-            f"({'vs' if is_home else '@'} {opponent}, {fmt_time(game)})"
-        )
- 
-    return lines
+    mark = "✅" if any_qualifies else "❌"
+    return f"{mark} — {label} — vs {' / '.join(pitcher_strs)}"
  
  
 def main():
@@ -169,20 +165,13 @@ def main():
     today = datetime.now(CENTRAL).strftime("%Y-%m-%d")
     print(f"Checking matchups for {today} (Central)")
  
-    all_hits = []
-    for w in WATCHES:
-        all_hits.extend(evaluate(w, today))
- 
-    if not all_hits:
-        print("No matchup triggers today. Staying silent.")
-        return
- 
-    header = f"**MLB matchups today ({today}):**"
-    msg = header + "\n" + "\n".join(all_hits)
+    lines = [evaluate(w, today) for w in WATCHES]
+    msg = "\n".join(lines)
     status = post_discord(msg)
-    print(f"Posted {len(all_hits)} matchup line(s) to Discord (HTTP {status}).")
+    hits = sum(1 for l in lines if l.startswith("✅"))
+    print(f"Posted to Discord (HTTP {status}). "
+          f"{hits} ✅ / {len(lines) - hits} ❌.")
  
  
 if __name__ == "__main__":
     main()
- 
