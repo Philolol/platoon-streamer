@@ -1,1 +1,26 @@
-
+name: Platoon Alert
+ 
+on:
+  schedule:
+    # 12:00 UTC = 7:00 AM Central Daylight Time.
+    # MLB season is essentially all DST, so this hits 7am CT throughout the year.
+    # (During Standard Time in the offseason it would fire at 6am CT.)
+    - cron: '0 12 * * *'
+  workflow_dispatch:  # lets you trigger a manual run from the Actions tab
+ 
+jobs:
+  check-matchups:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+ 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+ 
+      - name: Run alert script
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python check_lhp_rhp.py
