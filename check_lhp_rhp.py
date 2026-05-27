@@ -42,6 +42,13 @@ WATCHES = [
         "team_id":   145,   # Chicago White Sox
         "team_abbr": "CWS",
         "want_hand": "L",
+        "home_only": True,
+    },
+      {
+        "player":    "Sam Antonacci",
+        "team_id":   145,  
+        "team_abbr": "CWS",
+        "want_hand": "R",
         "home_only": False,
     },
     {
@@ -51,6 +58,34 @@ WATCHES = [
         "want_hand": "R",
         "home_only": True,
     },
+     {
+        "player":    "Nathaniel Lowe",
+        "team_id":   113,   
+        "team_abbr": "CIN",
+        "want_hand": "R",
+        "home_only": True,
+    },
+     {
+        "player":    "Luke Raley",
+        "team_id":   136,  
+        "team_abbr": "SEA",
+        "want_hand": "R",
+        "home_only": False,
+    },
+     {
+        "player":    "Andrew Vaughn",
+        "team_id":   136,  
+        "team_abbr": "MIL",
+        "want_hand": "L",
+        "home_only": False,
+    },
+      {
+        "player":    "Jake Bauers",
+        "team_id":   144,  
+        "team_abbr": "MIL",
+        "want_hand": "R",
+        "home_only": False,
+    }
 ]
  
  
