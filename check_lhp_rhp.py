@@ -74,14 +74,14 @@ WATCHES = [
     },
      {
         "player":    "Andrew Vaughn",
-        "team_id":   136,  
+        "team_id":   158,  
         "team_abbr": "MIL",
         "want_hand": "L",
         "home_only": False,
     },
       {
         "player":    "Jake Bauers",
-        "team_id":   144,  
+        "team_id":   158,  
         "team_abbr": "MIL",
         "want_hand": "R",
         "home_only": False,
@@ -91,6 +91,13 @@ WATCHES = [
         "team_id":   143,  
         "team_abbr": "PHI",
         "want_hand": "R",
+        "home_only": False,
+    },
+      {
+        "player":    "Ozzie Albies",
+        "team_id":   144,  
+        "team_abbr": "ATL",
+        "want_hand": "L",
         "home_only": False,
     }
 ]
