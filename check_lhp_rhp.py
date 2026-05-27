@@ -85,6 +85,13 @@ WATCHES = [
         "team_abbr": "MIL",
         "want_hand": "R",
         "home_only": False,
+    },
+      {
+        "player":    "Brandon Marsh",
+        "team_id":   143,  
+        "team_abbr": "PHI",
+        "want_hand": "R",
+        "home_only": False,
     }
 ]
  
